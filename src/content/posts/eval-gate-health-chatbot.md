@@ -1,7 +1,7 @@
 ---
 title: "From 32.5% to 87.5% in a day: what an eval gate taught us about a health chatbot"
 description: "Building an evaluation harness with golden and red-team cases for a RAG assistant in a sensitive domain, and what the numbers did and did not tell us."
-pubDate: 2026-11-29
+pubDate: 2026-11-28
 lang: en
 tags: ["evals", "rag", "guardrails", "langgraph"]
 draft: false
