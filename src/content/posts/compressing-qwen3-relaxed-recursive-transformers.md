@@ -132,7 +132,7 @@ Once all five fixes landed, convergence became completely monotonic. I stitched 
 
 *\*Stage 1 ran at 10.60 GB peak VRAM (2,444 tok/s) and its `1.1956` KL is measured against Qwen3-1.7B (against Qwen3-4B int8 at Stage-2 step 0, it starts at `1.4473`). All Stage-2 runs stayed at 12.59 GB peak VRAM (~2,226–2,330 tok/s). `s2_ext` logs 4-domain Mean KL across WikiText-2 (0.865), SmolTalk (0.548), Python (0.185), and Spanish (0.612); its 2-domain WT+Chat average (`0.7065`) is directly comparable to earlier stages.*
 
-**Why does `s2_ext` show *lower* perplexity than `Qwen3-4B` on Chat, Python, and Spanish?** Notice that on plain text (`WikiText-2`), the ranking is completely normal (`Qwen3-4B: 14.60` < `Original 1.7B: 18.40` < `v1: 22.33` < `s2_ext: 23.81`). By contrast, `SmolTalk`, `OpenCodeInstruct`, and `Alpaca-ES` (half of the ES validation split) are formatted with Qwen3's chat template and `enable_thinking=False` (`<|im_start|>user...<|im_start|>assistant\n<think>\n\n</think>\n\n...`). The frozen base models were instruction-tuned with user-turn loss masking and thinking traces, so they assign high surprise to user prompts and empty `<think>` blocks; our distilled students train with unmasked `KL + CE` over *all* tokens of those exact distributions. So do **not** read `2.01` vs `3.38` as "a 1.24B student beat a 4B teacher at Python" — those chat-formatted perplexities are meaningful **student-vs-student** (where `s2_ext` avoids `v1`'s Spanish regression), not student-vs-teacher.
+**Why does `s2_ext` show *lower* perplexity than `Qwen3-4B` on Chat, Python, and Spanish?** Notice that on out-of-distribution plain text (`WikiText-2`), the ranking is completely normal (`Qwen3-4B: 14.60` < `Original 1.7B: 18.40` < `v1: 22.33` < `s2_ext: 23.81`). On Chat, Python, and Spanish, two effects compound: first, `s2_ext` trains **in-distribution** on those exact dataset families (`SmolTalk`, `OpenCodeInstruct`, `Wikipedia ES`, and `Alpaca-ES`) while the frozen teachers are evaluated zero-shot; second, `SmolTalk`, `OpenCodeInstruct`, and `Alpaca-ES` (half of the ES validation split) are formatted with Qwen3's chat template and `enable_thinking=False` (`<|im_start|>user...<|im_start|>assistant\n<think>\n\n</think>\n\n...`). The frozen base models were instruction-tuned with user-turn loss masking and thinking traces, so they assign high surprise to user prompts and empty `<think>` blocks, whereas our distilled students train with unmasked `KL + CE` over *all* tokens. So do **not** read `2.01` vs `3.38` or `10.21` vs `19.07` as "a 1.24B student beat a 4B teacher" — those validation perplexities are meaningful **student-vs-student** (where `s2_ext` avoids `v1`'s Spanish regression), not student-vs-teacher.
 
 One small detail worth noting on **CPU Weight EMA**: in both `s1` and `s2_4b`, the zero-VRAM EMA soup beat the best raw checkpoint and was auto-promoted to `best.pt`. In the 15-hour `s2_ext` run, the WSD cosine decay (85% → 100%) was still descending cleanly right up to the final step 14,993, so the final raw weights (`mean_kl = 0.5527`) narrowly edged out the 413-update EMA soup (`0.5542`, which still averaged slightly earlier, higher-LR points).
 
@@ -155,7 +155,7 @@ I also evaluated my earlier single-stage baseline **`v1`** (`checkpoints/qwen3_1
 | **RRT `v1` (1.7B, EN)** | 1.20B (2.41 GB) | **29.74 / 4.43** | **51.0%** | **50.0% / 63.5%** | **44.5%** |
 | **RRT `s2_ext` (4B)** | 1.24B (2.49 GB) | 31.71 / 5.14 | 47.0% | 41.5% / 62.0% | 40.0% |
 
-*3-benchmark average (ARC-Easy + BoolQ `Yes/No` + HellaSwag): Original **62.0%**, `v1` **53.0%** (**85.5%** retained), `s2_ext` **49.7%** (**80.1%** retained; **69.6%** on uncalibrated lowercase `yes/no`).*
+*3-benchmark average (ARC-Easy + case-matched BoolQ `Yes/No` + HellaSwag, computed identically across all models): Original **62.0%**, `v1` **53.0%** (**85.5%** retained), `s2_ext` **49.7%** (**80.1%** retained; **69.6%** on uncalibrated lowercase `yes/no`).*
 
 ### Multi-domain validation perplexity (English, Python & Spanish)
 
@@ -165,11 +165,11 @@ I also evaluated my earlier single-stage baseline **`v1`** (`checkpoints/qwen3_1
 | **RRT `v1`** | 1.7B bf16 · EN only | **22.33** | **4.46** | 2.87 | 32.31 *(regressed)* |
 | **RRT `s2_ext`** | 4B int8 · `elite_v2` | 23.81 | 5.81 | **2.01** | **10.21** *(3.2× better vs `v1`)* |
 
-*\*SmolTalk, Python (`OpenCodeInstruct`), and half of Spanish (`Alpaca-ES`) use the Qwen3 chat template with unmasked distillation loss — compare student-vs-student rather than against the frozen base model (see Section 3).*
+*\*SmolTalk, Python (`OpenCodeInstruct`), and Spanish (`Wikipedia ES` + `Alpaca-ES`) are in-distribution for `elite_v2` and use unmasked chat-template distillation loss — compare student-vs-student rather than against the frozen base model (see Section 3).*
 
 ### Surprise 1: LoRA relaxation carries nearly 100% of recovered capacity
 
-Disabling the LoRA adapters (`mod.scaling = 0.0`, while keeping both the trained shared base weights and the lightweight `out_scale` vectors intact) on `s2_ext/best.pt` blows WikiText-2 Test PPL from **`31.71` to `1,087.93`**, drops `ARC-Easy` to random chance (**`30.5%`**), and collapses greedy generation to empty output. (Zeroing `out_scale` as well for pure strict recursion would only degrade it further.)
+Disabling the LoRA adapters (`mod.scaling = 0.0`, while keeping both the trained shared base weights and the lightweight `out_scale` vectors intact) on `s2_ext/best.pt` blows WikiText-2 Test PPL from **`31.71` to `1,087.93`**, drops `ARC-Easy` to near chance (**`30.5%`** vs `25%` random across 4 options), and collapses greedy generation to empty output. (Zeroing `out_scale` as well for pure strict recursion would only degrade it further.)
 
 Looking at mean relative LoRA norm $\|BA\|_F / \|W\|_F$ by projection shows *where* depth specialization concentrates:
 
@@ -185,22 +185,20 @@ Looking at mean relative LoRA norm $\|BA\|_F / \|W\|_F$ by projection shows *whe
 
 Attention projections diverge significantly more across recursion depths than MLP projections, matching the intuition that different depths attend to different syntactic and semantic scales over the same shared FFN knowledge store.
 
-### Surprise 2: Why raw `BoolQ` reported `41.5%` (below coin flip)
+### Surprise 2: A 20-point `BoolQ` scoring artifact — and a harsher real takeaway
 
 When `scripts/evaluate.py` first printed `BoolQ = 41.5%` alongside `HellaSwag = 40.0%` (`89.9%` of original), something looked wrong. Inspecting the raw log-prob predictions immediately exposed a measurement artifact:
 
 - `eval_boolq` appends `"Answer:"` and compares raw probabilities of **lowercase** `" yes"` vs `" no"`.
 - In the 200-question validation slice, ground truth is `63.5%` (`127/200`) True.
 - Because `s2_ext` adopted `Qwen3-4B`'s capitalized instruction style after `Answer:`, it predicted lowercase `" yes"` only **`16/200` times** (`mean(log P(" yes") - log P(" no")) = -0.912`).
-- Scoring **capitalized** `" Yes"` vs `" No"` identically across all three models balanced `s2_ext`'s predictions (`105/200` Yes) and lifted `BoolQ` from `41.5%` to **`62.0%`** (`79.5%` of original; zero-mean calibration on lowercase `" yes"/" no"` independently gives `61.0%`). That moves 3-benchmark retention from `69.6%` (uncalibrated lowercase) to **`80.1%`**.
+- Scoring **capitalized** `" Yes"` vs `" No"` identically across all three models balanced `s2_ext`'s predictions (`105/200` Yes) and lifted `BoolQ` from `41.5%` to **`62.0%`** (zero-mean calibration on lowercase `" yes"/" no"` independently gives `61.0%`), moving 3-benchmark retention from `69.6%` to **`80.1%`**.
 
-I kept the original script's raw `41.5%` column in the table above alongside `62.0%` rather than quietly changing the evaluator — just like separating measurement bugs from model improvements in an eval gate, you want both numbers visible.
+Importantly, fixing the scoring bias does **not** rescue the compressed models on `BoolQ`: at `62.0%` (`s2_ext`) and `63.5%` (`v1`), both sit right at `BoolQ`'s `63.5%` majority-class baseline (down from `78.0%` for original `Qwen3-1.7B`), revealing that yes/no reading comprehension took the heaviest hit from the 34% layer cut. I kept the original script's raw `41.5%` column alongside `62.0%` rather than quietly changing the evaluator — just like separating measurement bugs from model improvements in an eval gate, you want both numbers visible.
 
 ### Surprise 3 (the biggest ML lesson): Why `v1` beat `s2_ext` on English benchmarks
 
-This was the finding I did *not* expect. Even though `v1` had **fewer parameters** (`1.196B` vs `1.237B`), trained for **half the wall-clock time** (`10h` vs `20.3h`), and never saw `Qwen3-4B`, it beat `s2_ext` on every English-only metric: `WikiText-2` (`29.74` vs `31.71`), `ARC-Easy` (`51.0%` vs `47.0%`), `BoolQ Yes/No` (`63.5%` vs `62.0%`), and **`HellaSwag` (`44.5%` — 100% of original `Qwen3-1.7B`!)**.
-
-Why did that happen, and where did `s2_ext` win instead?
+This was the finding I did *not* expect. Even though `v1` had **fewer parameters** (`1.196B` vs `1.237B`), trained for **half the wall-clock time** (`10h` vs `20.3h`), and never saw `Qwen3-4B`, it beat `s2_ext` on every English-only metric: `WikiText-2` (`29.74` vs `31.71`), `ARC-Easy` (`51.0%` vs `47.0%`), `BoolQ Yes/No` (`63.5%` vs `62.0%`), and **`HellaSwag` (`44.5%` — 100% of original `Qwen3-1.7B`!)**. Because multiple variables changed between `v1` and `s2_ext` (teacher, data mix, hidden-state alignment, LR, and stage schedule), this is a pipeline comparison rather than a single-variable teacher ablation — and breaking down what differed points directly to the schedule:
 
 1. **Exact same-space hidden alignment (`v1`) vs cross-architecture projection (`s2_ext`):** In `v1`, student and teacher live in the exact same `2048`-dim residual stream and share the exact same frozen `lm_head`. Thirteen matched 1-to-1 hidden-state taps (`weight=2.0`) tell every compressed recursion pair how to reconstruct `Qwen3-1.7B`'s exact internal activations. In my Strong-to-Weak pipeline, I cut Stage 1 off after just **36 minutes (`5.07M` tokens)** and switched to `Qwen3-4B int8` (`2560`-dim, 36 layers, only 6 projected taps at `weight=0.25`), forcing the still-damaged student to adapt to a different model's logit distribution through `Qwen3-1.7B`'s frozen head.
 2. **English token budget & learning rate:** `v1` trained on `109.6M` 100%-English tokens at `lr = 1.5e-4` (`3×` higher LR, and faster at `~3,150 tok/s`). `s2_ext` spent `22%` of its tokens on Python (`12%`) and Spanish (`10%`) at `lr = 5e-5`.
