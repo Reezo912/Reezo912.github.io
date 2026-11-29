@@ -1,0 +1,160 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config';
+---
+
+<BaseLayout
+  title="About"
+  description="Carlos López de Lizaga — AI Engineer & Data Scientist at VML THE COCKTAIL building production LLM agents, RAG, eval gates, and classical ML on Azure."
+>
+  <article class="prose">
+    <header class="post-header">
+      <h1>About</h1>
+      <p class="post-subtitle">
+        AI Engineer &amp; Data Scientist in Madrid building production LLM agents, RAG systems,
+        evaluation harnesses, and machine learning pipelines on Azure.
+      </p>
+    </header>
+
+    <p>
+      I'm <strong>Carlos López de Lizaga</strong>, an AI Engineer at{' '}
+      <strong>{SITE.company}</strong> (Data &amp; AI). I design, build, and deploy AI and machine
+      learning systems for organizations across banking, insurance, energy, transport, automotive,
+      leisure, and health, as well as internal AI products and tooling.
+    </p>
+
+    <p>
+      My work sits at the intersection of two disciplines: <strong>classical machine learning</strong>{' '}
+      (propensity modeling, lead scoring, leakage-free feature engineering, and honest validation on
+      rare events) and <strong>production LLM systems</strong> (multi-agent architectures, RAG,
+      MCP servers, structured LLM pipelines, and automated evaluation).
+    </p>
+
+    <h2>Engineering Principles</h2>
+    <ul>
+      <li>
+        <strong>Evaluate before deploying:</strong> golden and red-team datasets, LLM-as-a-judge
+        rubrics, and regression gates that block changes whenever safety or faithfulness drops.
+      </li>
+      <li>
+        <strong>Guardrails &amp; human-in-the-loop:</strong> agents prepare drafts and paused
+        artifacts behind deterministic hooks and document-hash approvals; people activate.
+      </li>
+      <li>
+        <strong>Observability from day one:</strong> turn-level tracing, versioned prompts, cost
+        tracking, and per-run operational ledgers.
+      </li>
+      <li>
+        <strong>Provider-agnostic &amp; spec-driven:</strong> architectures decoupled from any
+        single model vendor, built daily with coding agents under a spec-driven engineering
+        workflow.
+      </li>
+    </ul>
+
+    <h2>Selected Systems Built</h2>
+    <ul>
+      <li>
+        <strong>Marketing Automation Agent Platform:</strong> multi-brand agentic system converting
+        Figma designs into validated HTML emails and publishing drafts to Salesforce Marketing
+        Cloud, Adobe Journey Optimizer, and Braze — with git-backed event-sourced agent memory,
+        SHA-256 document-bound approvals, and a FastAPI + LangGraph + PostgreSQL + SSE service
+        (2,000+ automated tests).
+      </li>
+      <li>
+        <strong>Health Non-Profit RAG Assistant &amp; Eval Gate:</strong> explicit LangGraph
+        pipeline with input/output guardrails, deterministic retrieval, crisis escalation, and an
+        80-case golden + red-team evaluation harness (iterated from 32.5% to 87.5% pass rate,
+        faithfulness 0.58 &rarr; 0.92, 100% valid citations).
+      </li>
+      <li>
+        <strong>Multi-Agent Airline Assistant ("Nano Workers + Smart Compositor"):</strong>{' '}
+        parallel LangGraph fan-out where nano models execute 1–2 dynamically filtered tools per
+        worker, Python owns the checkout state machine, and one capable model writes all replies
+        with EU AI Act payment handoff.
+      </li>
+      <li>
+        <strong>Geo Sentinel (Internal GEO Product):</strong> event-driven Azure system (Functions,
+        Service Bus, Container Apps, Cosmos DB, SQL) simulating multi-turn consumer conversations
+        across OpenAI, Anthropic, Google, and Perplexity to measure brand visibility, with
+        Langfuse prompt versioning and paired regression checks.
+      </li>
+      <li>
+        <strong>Rare-Event Cross-Sell Propensity &amp; Multi-Country Lead Scoring:</strong> four
+        insurance cross-sell models over 417k customers (0.02%–0.29% base rates, nested CV,
+        2.7&times;–4.1&times; lift@10, SHAP + MLflow) and an Azure ML lead-scoring pipeline
+        deployed across 11 countries.
+      </li>
+      <li>
+        <strong>Chatbot KPI Medallion Pipeline &amp; Banking MCP Server:</strong> Azure Synapse
+        Spark pipeline turning multilingual sales-chatbot logs into SQL KPIs via Pydantic
+        structured outputs and an LLM judge; plus a FastMCP server exposing draft-only write tools
+        over an international bank's web-analytics platform.
+      </li>
+      <li>
+        <strong>Provider-Agnostic Agent Eval Kit (Internal Tooling):</strong> installable Python
+        SDK and CLI (<code>Typer</code> + <code>Pydantic</code>) decoupling evaluation datasets,
+        deterministic/tool-use metrics, and CI reports from any model or agent framework via a
+        single <code>AgentRunner</code> interface.
+      </li>
+      <li>
+        <strong>Open-Source Projects:</strong>{' '}
+        <a
+          href="https://github.com/Reezo912/Relaxed-Recursive-Transformers-implementation"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Relaxed Recursive Transformers
+        </a>{' '}
+        (compressing <code>Qwen3-1.7B &rarr; 1.24B</code> on a single 16 GB RTX 4080 via 2-stage
+        distillation) and{' '}
+        <a
+          href="https://github.com/Reezo912/MCP-0-to-hero"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          MCP 0 to Hero
+        </a>
+        .
+      </li>
+    </ul>
+
+    <h2>Teaching &amp; Enablement</h2>
+    <p>
+      I also design and run internal hands-on workshops on applied AI engineering for technical
+      teams — covering agent harnesses, context engineering, tools vs. MCP, prompt-injection
+      defenses, multi-agent handoff contracts, and LLM-as-a-judge evaluation.
+    </p>
+
+    <h2>Core Stack</h2>
+    <p>
+      <code>Python</code> &middot; <code>Azure (ML, Synapse, OpenAI/AI Foundry, Functions, Container Apps, Service Bus, Cosmos DB)</code>{' '}
+      &middot; <code>LangGraph</code> &middot; <code>LangChain</code> &middot;{' '}
+      <code>Langfuse</code> &middot; <code>MCP</code> &middot; <code>Qdrant</code> &middot;{' '}
+      <code>FastAPI</code> &middot; <code>PostgreSQL</code> &middot; <code>PySpark</code>{' '}
+      &middot; <code>XGBoost</code> &middot; <code>scikit-learn</code> &middot;{' '}
+      <code>MLflow</code> &middot; <code>PyTorch</code>
+    </p>
+
+    <h2>Links</h2>
+    <ul>
+      <li>
+        GitHub:{' '}
+        <a href={SITE.github} target="_blank" rel="noopener noreferrer">
+          github.com/Reezo912
+        </a>
+      </li>
+      <li>
+        LinkedIn:{' '}
+        <a href={SITE.linkedin} target="_blank" rel="noopener noreferrer">
+          linkedin.com/in/carlos-lopez-de-lizaga
+        </a>
+      </li>
+      <li>
+        X:{' '}
+        <a href={SITE.x} target="_blank" rel="noopener noreferrer">
+          @reezo912
+        </a>
+      </li>
+    </ul>
+  </article>
+</BaseLayout>

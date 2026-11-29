@@ -1,0 +1,25 @@
+---
+import { SITE } from '../config';
+import { withBase } from '../utils/paths';
+import ThemeToggle from './ThemeToggle.astro';
+
+const pathname = Astro.url.pathname.replace(/\/$/, '') || '/';
+const homePath = withBase('/').replace(/\/$/, '') || '/';
+const aboutPath = withBase('/about').replace(/\/$/, '');
+---
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="site-brand" href={withBase('/')}>{SITE.title}</a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href={withBase('/')} aria-current={pathname === homePath ? 'page' : undefined}>
+        Writing
+      </a>
+      <a href={withBase('/about')} aria-current={pathname === aboutPath ? 'page' : undefined}>
+        About
+      </a>
+      <a href={withBase('/rss.xml')}>RSS</a>
+      <ThemeToggle />
+    </nav>
+  </div>
+</header>

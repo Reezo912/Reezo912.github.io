@@ -1,0 +1,34 @@
+---
+import { getCollection, render } from 'astro:content';
+import PostLayout from '../../layouts/PostLayout.astro';
+import { estimateReadingTime } from '../../utils/paths';
+
+export async function getStaticPaths() {
+  const showDrafts = import.meta.env.DEV;
+  const posts = await getCollection('posts', ({ data }) => showDrafts || !data.draft);
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const readingTime = estimateReadingTime(post.body ?? '');
+---
+
+<PostLayout
+  title={post.data.title}
+  description={post.data.description}
+  pubDate={post.data.pubDate}
+  updatedDate={post.data.updatedDate}
+  lang={post.data.lang}
+  tags={post.data.tags}
+  readingTime={readingTime}
+  ogImage={post.data.ogImage}
+  repoUrl={post.data.repoUrl}
+  translationSlug={post.data.translationSlug}
+  draft={post.data.draft}
+>
+  <Content />
+</PostLayout>

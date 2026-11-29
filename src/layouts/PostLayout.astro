@@ -1,0 +1,124 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import { formatDate, withBase } from '../utils/paths';
+
+interface Props {
+  title: string;
+  description: string;
+  pubDate: Date;
+  updatedDate?: Date;
+  lang?: 'en' | 'es';
+  tags?: string[];
+  readingTime: number;
+  ogImage?: string;
+  repoUrl?: string;
+  translationSlug?: string;
+  draft?: boolean;
+}
+
+const {
+  title,
+  description,
+  pubDate,
+  updatedDate,
+  lang = 'en',
+  tags = [],
+  readingTime,
+  ogImage,
+  repoUrl,
+  translationSlug,
+  draft = false,
+} = Astro.props;
+
+const readLabel = lang === 'es' ? `${readingTime} min de lectura` : `${readingTime} min read`;
+const backLabel = lang === 'es' ? '← Volver a artículos' : '← All writing';
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  lang={lang}
+  ogType="article"
+  ogImage={ogImage}
+  pubDate={pubDate}
+  updatedDate={updatedDate}
+  tags={tags}
+>
+  <article>
+    <header class="post-header">
+      <div class="post-item-meta">
+        <time datetime={pubDate.toISOString()}>{formatDate(pubDate, lang)}</time>
+        <span>&middot;</span>
+        <span>{readLabel}</span>
+        {lang === 'es' && <span class="lang-badge">ES</span>}
+        {draft && <span class="draft-badge">DRAFT</span>}
+        {
+          translationSlug && (
+            <>
+              <span>&middot;</span>
+              <a href={withBase(`/posts/${translationSlug}`)}>
+                {lang === 'es' ? 'Read in English' : 'Leer en español'}
+              </a>
+            </>
+          )
+        }
+      </div>
+
+      <h1>{title}</h1>
+      <p class="post-subtitle">{description}</p>
+
+      {
+        tags.length > 0 && (
+          <div class="tag-row">
+            {tags.map((tag) => <span class="tag">{tag}</span>)}
+          </div>
+        )
+      }
+
+      {
+        repoUrl && (
+          <a class="post-repo-link" href={repoUrl} target="_blank" rel="noopener noreferrer">
+            <span>Code &amp; benchmarks on GitHub &rarr;</span>
+          </a>
+        )
+      }
+    </header>
+
+    <div class="prose">
+      <slot />
+    </div>
+
+    <footer class="post-footer">
+      <a href={withBase('/')}>{backLabel}</a>
+      {
+        repoUrl && (
+          <a href={repoUrl} target="_blank" rel="noopener noreferrer">
+            View repository on GitHub &rarr;
+          </a>
+        )
+      }
+    </footer>
+  </article>
+
+  <script is:inline>
+    (() => {
+      document.querySelectorAll('.prose pre').forEach((pre) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'code-copy-btn';
+        btn.textContent = 'Copy';
+        btn.addEventListener('click', async () => {
+          const code = pre.querySelector('code')?.innerText || pre.innerText;
+          try {
+            await navigator.clipboard.writeText(code);
+            btn.textContent = 'Copied';
+            setTimeout(() => (btn.textContent = 'Copy'), 1600);
+          } catch (_) {
+            btn.textContent = 'Error';
+          }
+        });
+        pre.appendChild(btn);
+      });
+    })();
+  </script>
+</BaseLayout>

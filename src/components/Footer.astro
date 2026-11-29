@@ -1,0 +1,18 @@
+---
+import { SITE } from '../config';
+import { withBase } from '../utils/paths';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <span>&copy; {year} {SITE.author}</span>
+    <div class="footer-links">
+      <a href={SITE.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href={SITE.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      <a href={SITE.x} target="_blank" rel="noopener noreferrer">X</a>
+      <a href={withBase('/rss.xml')}>RSS</a>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,81 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config';
+import { estimateReadingTime, formatDate, withBase } from '../utils/paths';
+
+const showDrafts = import.meta.env.DEV;
+const posts = (await getCollection('posts', ({ data }) => showDrafts || !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+---
+
+<BaseLayout description={SITE.description}>
+  <section class="intro">
+    <h1>Hi, I'm Carlos.</h1>
+    <p>
+      AI Engineer &amp; Data Scientist at <strong>{SITE.company}</strong>. I design and ship
+      production <strong>LLM agents, RAG systems, evaluation harnesses, and classical ML</strong>
+      on Azure — focused on what makes AI reliable outside the demo: eval gates, human-in-the-loop
+      guardrails, honest validation, and observability.
+    </p>
+    <div class="social-row">
+      <a href={SITE.github} target="_blank" rel="noopener noreferrer">github</a>
+      <a href={SITE.linkedin} target="_blank" rel="noopener noreferrer">linkedin</a>
+      <a href={SITE.x} target="_blank" rel="noopener noreferrer">x</a>
+      <a href={withBase('/about')}>about</a>
+    </div>
+  </section>
+
+  <section aria-labelledby="writing-heading">
+    <h2 id="writing-heading" class="section-label">
+      Writing {showDrafts && posts.some((p) => p.data.draft) ? '(local draft preview)' : ''}
+    </h2>
+
+    {
+      posts.length === 0 ? (
+        <p class="empty-state">
+          First technical posts are in final review and coming soon. In the meantime, check my{' '}
+          <a href={withBase('/about')}>About page</a> or{' '}
+          <a href={SITE.github} target="_blank" rel="noopener noreferrer">
+            GitHub
+          </a>
+          .
+        </p>
+      ) : (
+        <ul class="post-list">
+          {posts.map((post) => {
+            const minutes = estimateReadingTime(post.body ?? '');
+            return (
+              <li class="post-item">
+                <div class="post-item-meta">
+                  <time datetime={post.data.pubDate.toISOString()}>
+                    {formatDate(post.data.pubDate, post.data.lang)}
+                  </time>
+                  <span>&middot;</span>
+                  <span>{minutes} min read</span>
+                  {post.data.lang === 'es' && <span class="lang-badge">ES</span>}
+                  {post.data.draft && <span class="draft-badge">DRAFT</span>}
+                </div>
+
+                <h3 class="post-item-title">
+                  <a href={withBase(`/posts/${post.id}`)}>{post.data.title}</a>
+                </h3>
+
+                <p class="post-item-desc">{post.data.description}</p>
+
+                {post.data.tags.length > 0 && (
+                  <div class="tag-row">
+                    {post.data.tags.map((tag) => (
+                      <span class="tag">{tag}</span>
+                    ))}
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )
+    }
+  </section>
+</BaseLayout>
